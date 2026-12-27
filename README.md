@@ -3,7 +3,7 @@
 Order dispatch and live tracking backend. Fastify, TypeScript, Postgres, Redis, BullMQ.
 
 - API docs: `/docs`
-- Live URL: _add after deploying_
+- Live URL: https://tomato-live-8n7e.onrender.com
 
 ## Run
     cp .env.example .env      # set JWT_SECRET and ADMIN_PASSWORD
@@ -33,3 +33,4 @@ Events: `status` `{order_id,status,paid,rider_id,eta_minutes}` and `location` `{
 ## Bonus
 - Rate limiting on login, register and support.
 - Batching: a rider already collecting from the same restaurant for a drop within 2 km is preferred.
+

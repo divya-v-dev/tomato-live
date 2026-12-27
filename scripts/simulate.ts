@@ -9,14 +9,20 @@ const near = { lat: 13.0827, lng: 80.2707 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function call(path: string, token?: string, body?: unknown, headers: Record<string, string> = {}) {
-  const res = await fetch(BASE + path, {
-    method: body === undefined ? 'GET' : 'POST',
-    headers: { ...(body !== undefined && { 'Content-Type': 'application/json' }), ...(token && { Authorization: `Bearer ${token}` }), ...headers },
-    body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
-  });
-  return { status: res.status, body: (await res.json()) as any };
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(BASE + path, {
+        method: body === undefined ? 'GET' : 'POST',
+        headers: { ...(body !== undefined && { 'Content-Type': 'application/json' }), ...(token && { Authorization: `Bearer ${token}` }), ...headers },
+        body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
+      });
+      return { status: res.status, body: (await res.json()) as any };
+    } catch (e) {
+      if (attempt === 5) throw e;
+      await sleep(attempt * 1000);
+    }
+  }
 }
-
 const actors = (await call('/api/eval/actors', undefined,
   { riders: RIDERS, restaurants: 10, customers: 50, near, rider_capacity: 2 })).body;
 
